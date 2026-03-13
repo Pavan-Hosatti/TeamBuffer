@@ -1,10 +1,10 @@
 // controllers/authController.js
-const Farmer = require('../models/Farmer');
+const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 
 // --- Helper Function ---
-const sendAuthResponse = (farmer, statusCode, res) => {
-    const token = farmer.getSignedJwtToken();
+const sendAuthResponse = (user, statusCode, res) => {
+    const token = user.getSignedJwtToken();
 
     // Set expiration for cookie (e.g., 30 days)
     const cookieOptions = {
@@ -20,13 +20,13 @@ const sendAuthResponse = (farmer, statusCode, res) => {
             success: true,
             token, // 🔥 RETURN TOKEN IN RESPONSE BODY
             user: { 
-                id: farmer._id, // ✅ Changed from _id to id for consistency
-                _id: farmer._id, // Keep both for compatibility
-                name: farmer.name,
-                email: farmer.email,
-                phone: farmer.phone, // ✅ Added phone
-                role: farmer.role,
-                avatar: farmer.name.charAt(0).toUpperCase()
+                id: user._id, // ✅ Changed from _id to id for consistency
+                _id: user._id, // Keep both for compatibility
+                name: user.name,
+                email: user.email,
+                phone: user.phone, // ✅ Added phone
+                role: user.role,
+                avatar: user.name.charAt(0).toUpperCase()
             }
         });
 };
@@ -47,9 +47,9 @@ exports.register = async (req, res, next) => {
         }
 
         // Check if user already exists
-        const existingFarmer = await Farmer.findOne({ email });
+        const existingUser = await User.findOne({ email });
         
-        if (existingFarmer) {
+        if (existingUser) {
             return res.status(400).json({ 
                 success: false, 
                 message: 'A user with this email already exists.' 
@@ -57,7 +57,7 @@ exports.register = async (req, res, next) => {
         }
 
         // ✅ Accept role from request or default to 'freelancer'
-        const farmer = await Farmer.create({
+        const user = await User.create({
             name,
             email,
             password,
@@ -65,8 +65,8 @@ exports.register = async (req, res, next) => {
             role: role || 'freelancer' // ✅ Default to freelancer (marketplace user)
         });
 
-        console.log('✅ New user registered:', farmer.email);
-        sendAuthResponse(farmer, 201, res);
+        console.log('✅ New user registered:', user.email);
+        sendAuthResponse(user, 201, res);
 
     } catch (err) {
         console.error('❌ Registration error:', err);
@@ -109,10 +109,10 @@ exports.login = async (req, res, next) => {
             });
         }
 
-        // Find the farmer by email (select password field)
-        const farmer = await Farmer.findOne({ email }).select('+password');
+        // Find the user by email (select password field)
+        const user = await User.findOne({ email }).select('+password');
 
-        if (!farmer) {
+        if (!user) {
             console.log('❌ Login failed: User not found');
             return res.status(401).json({ 
                 success: false, 
@@ -121,7 +121,7 @@ exports.login = async (req, res, next) => {
         }
 
         // Check if the password matches
-        const isMatch = await farmer.matchPassword(password);
+        const isMatch = await user.matchPassword(password);
 
         if (!isMatch) {
             console.log('❌ Login failed: Invalid password');
@@ -131,8 +131,8 @@ exports.login = async (req, res, next) => {
             });
         }
 
-        console.log('✅ User logged in:', farmer.email);
-        sendAuthResponse(farmer, 200, res);
+        console.log('✅ User logged in:', user.email);
+        sendAuthResponse(user, 200, res);
 
     } catch (err) {
         console.error('❌ Login error:', err);
@@ -149,9 +149,9 @@ exports.login = async (req, res, next) => {
 exports.getMe = async (req, res, next) => {
     try {
         // req.user is set by the protect middleware
-        const farmer = await Farmer.findById(req.user.id);
+        const user = await User.findById(req.user.id);
 
-        if (!farmer) {
+        if (!user) {
             return res.status(404).json({
                 success: false,
                 message: 'User not found'
@@ -161,13 +161,13 @@ exports.getMe = async (req, res, next) => {
         res.status(200).json({
             success: true,
             user: {
-                id: farmer._id,
-                _id: farmer._id,
-                name: farmer.name,
-                email: farmer.email,
-                phone: farmer.phone,
-                role: farmer.role,
-                avatar: farmer.name.charAt(0).toUpperCase()
+                id: user._id,
+                _id: user._id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                role: user.role,
+                avatar: user.name.charAt(0).toUpperCase()
             }
         });
     } catch (err) {
@@ -229,25 +229,25 @@ exports.googleLogin = async (req, res) => {
                         });
                     }
 
-                    // Check if farmer exists
-                    let farmer = await Farmer.findOne({ email: googleUser.email });
+                    // Check if user exists
+                    let user = await User.findOne({ email: googleUser.email });
 
-                    if (!farmer) {
-                        // 🔥 Create new farmer account
-                        farmer = await Farmer.create({
+                    if (!user) {
+                        // 🔥 Create new user account
+                        user = await User.create({
                             name: googleUser.name || googleUser.email.split('@')[0],
                             email: googleUser.email,
                             password: 'google-oauth-' + Math.random().toString(36), // Random password
                             role: 'freelancer',
                             phone: '' // Optional
                         });
-                        console.log('✅ New Google user registered:', farmer.email);
+                        console.log('✅ New Google user registered:', user.email);
                     } else {
-                        console.log('✅ Existing Google user logged in:', farmer.email);
+                        console.log('✅ Existing Google user logged in:', user.email);
                     }
 
                     // Use existing sendAuthResponse helper
-                    sendAuthResponse(farmer, 200, res);
+                    sendAuthResponse(user, 200, res);
 
                 } catch (err) {
                     console.error('❌ Google auth processing error:', err);

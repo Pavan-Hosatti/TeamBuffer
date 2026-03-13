@@ -134,7 +134,7 @@ const SignupPage = () => {
             <div className="w-16 h-16 bg-gradient-to-r from-emerald-600 to-lime-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
               <Leaf className="w-8 h-8 text-white"/>
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Join SparkHub</h1>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Join BidBuddy</h1>
             <p className="text-gray-600 dark:text-gray-400">Sign up as a Freelancer and start winning projects</p>
           </div>
 
@@ -265,32 +265,32 @@ const SignupPage = () => {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Registering Farm...
+                   Registering...
                 </>
               ) : (
-                'Register My Farm'
+                'Create Account'
               )}
             </button>
           </form>
 
-          {/* Benefits - Updated to reflect Farmer advantages */}
-          <div className="mt-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 mb-2">
-              <CheckCircle className="w-4 h-4" />
-              <span className="text-sm font-semibold">Farmer Benefits:</span>
-            </div>
-            <ul className="text-xs text-gray-600 dark:text-gray-300 space-y-1 ml-6">
-              <li className='flex items-start gap-1'>
-                <Handshake className="w-3 h-3 mt-1"/> Sell **Directly** to Verified Buyers
-              </li>
-              <li className='flex items-start gap-1'>
-                <Leaf className="w-3 h-3 mt-1"/> Higher Profits (30-40% more)
-              </li>
-              <li className='flex items-start gap-1'>
-                <Truck className="w-3 h-3 mt-1"/> Logistics Support & Timely Pickup
-              </li>
-            </ul>
-          </div>
+           {/* Benefits - Updated to reflect Freelancer advantages */}
+          <div className="mt-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
+            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 mb-2">
+              <CheckCircle className="w-4 h-4" />
+              <span className="text-sm font-semibold">Platform Benefits:</span>
+            </div>
+            <ul className="text-xs text-gray-600 dark:text-gray-300 space-y-1 ml-6">
+              <li className='flex items-start gap-1'>
+                <Handshake className="w-3 h-3 mt-1"/> Bid on **quality** projects with AI-powered matching
+              </li>
+              <li className='flex items-start gap-1'>
+                <Leaf className="w-3 h-3 mt-1"/> Voice-powered brief exploration (Kannada & English)
+              </li>
+              <li className='flex items-start gap-1'>
+                <Truck className="w-3 h-3 mt-1"/> Blockchain-verified agreements & dispute resolution
+              </li>
+            </ul>
+          </div>
 
           {/* Divider */}
           <div className="relative my-8">
@@ -339,7 +339,7 @@ const SignupPage = () => {
         {/* Additional Info */}
         <div className="text-center mt-8">
           <p className="text-gray-500 text-sm">
-            Join thousands of farmers achieving **fair pricing** and **direct sales**.
+             Join thousands of freelancers winning **quality projects** with **AI-powered bidding**.
           </p>
         </div>
       </div>

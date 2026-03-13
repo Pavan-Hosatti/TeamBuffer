@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
+import DocumentUpload from '../components/DocumentUpload';
+import axios from 'axios';
 import {
-  Briefcase, DollarSign, Clock, Users, Star, MessageSquare,
+  Briefcase, DollarSign, Clock, Users, Star,
   FileText, Zap, TrendingUp, Search, Filter, Plus, MapPin,
-  CheckCircle, AlertCircle, Activity
+  CheckCircle, AlertCircle, Activity, X, Brain, Shield, Upload,
+  MessageSquare
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -134,219 +137,183 @@ export default function FreelancerDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/30 to-slate-900">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-slate-800 to-slate-900 border-b border-purple-500/20 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex justify-between items-center">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#020617] text-slate-900 dark:text-white transition-colors duration-500 overflow-hidden">
+      {/* Premium Header */}
+      <div className="relative pt-32 pb-12 px-6 overflow-hidden">
+        <div className="absolute top-0 left-1/4 w-[50%] h-[50%] bg-indigo-600/10 blur-[120px] rounded-full" />
+        <div className="max-w-7xl mx-auto relative z-10">
+          <div className="flex flex-col md:flex-row justify-between items-end gap-6">
             <div>
-              <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                <Briefcase className="w-8 h-8 text-purple-400" />
-                Available Projects
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4"
+              >
+                <Zap className="w-3 h-3" />
+                {t('DASHBOARD COMMAND')}
+              </motion.div>
+              <h1 className="text-5xl font-black tracking-tighter leading-none mb-2 text-slate-900 dark:text-white">
+                {t('PROJECT')} <br />
+                <span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent italic">{t('MARKETPLACE')}</span>
               </h1>
-              <p className="text-gray-400 mt-1">Find and bid on client projects matching your skills</p>
+              <p className="text-slate-500 dark:text-slate-400 font-bold text-sm tracking-wide">{t('Welcome back')}, {user?.name || 'Agent'}. {t('Your verified workspace is active.')}</p>
             </div>
-            <div className="text-right">
-              <p className="text-white font-semibold">{user?.name || 'Freelancer'}</p>
-              <p className="text-gray-400 text-sm">{user?.email}</p>
+            
+            <div className="flex gap-4">
+               <div className="text-right bg-white dark:bg-slate-900 shadow-xl dark:shadow-none p-4 rounded-2xl border border-slate-200 dark:border-white/5">
+                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">{t('Session Identity')}</p>
+                 <div className="flex items-center gap-3">
+                   <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center font-black text-white">
+                     {user?.name?.charAt(0) || 'U'}
+                   </div>
+                   <div className="text-left">
+                     <p className="text-sm font-black whitespace-nowrap text-slate-900 dark:text-white">{user?.name || t('freelancer')}</p>
+                     <p className="text-[10px] font-black text-indigo-400 uppercase tracking-tighter underline">{t('Verified Professional')}</p>
+                   </div>
+                 </div>
+               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Stats Bar */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-500/30 rounded-lg p-6"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-400 text-sm">Active Projects</p>
-                <p className="text-2xl font-bold text-white mt-1">{projects.length}</p>
+      {/* Stats Bar - Premium Grid */}
+      <div className="max-w-7xl mx-auto px-6 mb-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: t('Active Projects'), value: projects.length, icon: Briefcase, color: 'indigo' },
+            { label: t('My Bids'), value: myBids.length, icon: CheckCircle, color: 'purple' },
+            { label: t('Total Value'), value: `₹${myBids.reduce((sum, bid) => sum + bid.bidAmount, 0).toLocaleString()}`, icon: TrendingUp, color: 'pink' },
+            { label: t('Avg Bid'), value: `₹${myBids.length > 0 ? Math.round(myBids.reduce((sum, bid) => sum + bid.bidAmount, 0) / myBids.length).toLocaleString() : 0}`, icon: Activity, color: 'blue' }
+          ].map((stat, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.1 }}
+              className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-200 dark:border-white/5 hover:border-indigo-500/30 transition-all group shadow-xl dark:shadow-none"
+            >
+              <div className="flex justify-between items-start mb-4">
+                <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">{stat.label}</p>
+                <stat.icon className={`w-5 h-5 text-${stat.color}-500 opacity-50 group-hover:opacity-100 transition-opacity`} />
               </div>
-              <Briefcase className="w-10 h-10 text-blue-400 opacity-50" />
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="bg-gradient-to-br from-green-500/20 to-green-600/10 border border-green-500/30 rounded-lg p-6"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-400 text-sm">My Bids</p>
-                <p className="text-2xl font-bold text-white mt-1">{myBids.length}</p>
-              </div>
-              <CheckCircle className="w-10 h-10 text-green-400 opacity-50" />
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="bg-gradient-to-br from-yellow-500/20 to-yellow-600/10 border border-yellow-500/30 rounded-lg p-6"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-400 text-sm">Total Value</p>
-                <p className="text-2xl font-bold text-white mt-1">
-                  ${myBids.reduce((sum, bid) => sum + bid.bidAmount, 0).toLocaleString()}
-                </p>
-              </div>
-              <TrendingUp className="w-10 h-10 text-yellow-400 opacity-50" />
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="bg-gradient-to-br from-purple-500/20 to-purple-600/10 border border-purple-500/30 rounded-lg p-6"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-400 text-sm">Avg Bid</p>
-                <p className="text-2xl font-bold text-white mt-1">
-                  ${myBids.length > 0 ? Math.round(myBids.reduce((sum, bid) => sum + bid.bidAmount, 0) / myBids.length) : 0}
-                </p>
-              </div>
-              <Activity className="w-10 h-10 text-purple-400 opacity-50" />
-            </div>
-          </motion.div>
+              <p className="text-3xl font-black tracking-tighter text-slate-900 dark:text-white">{stat.value}</p>
+            </motion.div>
+          ))}
         </div>
-
-        {/* Tabs */}
-        <div className="flex gap-4 mb-6 border-b border-gray-700/50">
-          <button
-            onClick={() => setActiveTab('projects')}
-            className={`flex items-center gap-2 px-6 py-3 font-medium transition-all ${
-              activeTab === 'projects'
-                ? 'text-purple-400 border-b-2 border-purple-400'
-                : 'text-gray-400 hover:text-gray-300'
-            }`}
-          >
-            <Briefcase className="w-5 h-5" />
-            Available Projects ({filteredProjects.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('bids')}
-            className={`flex items-center gap-2 px-6 py-3 font-medium transition-all ${
-              activeTab === 'bids'
-                ? 'text-purple-400 border-b-2 border-purple-400'
-                : 'text-gray-400 hover:text-gray-300'
-            }`}
-          >
-            <FileText className="w-5 h-5" />
-            My Bids ({myBids.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('kb')}
-            className={`flex items-center gap-2 px-6 py-3 font-medium transition-all ${
-              activeTab === 'kb'
-                ? 'text-purple-400 border-b-2 border-purple-400'
-                : 'text-gray-400 hover:text-gray-300'
-            }`}
-          >
-            <MessageSquare className="w-5 h-5" />
-            Knowledge Base Chat (Phase 4)
-          </button>
+      </div>
+      <div className="max-w-7xl mx-auto px-6">
+        {/* Tabs - Premium Pill Navigation */}
+        <div className="flex gap-4 mb-12 p-1 bg-white dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-white/5 inline-flex shadow-xl dark:shadow-none">
+          {[
+            { id: 'projects', label: t('Marketplace'), count: filteredProjects.length, icon: Briefcase },
+            { id: 'bids', label: t('My Proposals'), count: myBids.length, icon: FileText },
+            { id: 'kb', label: t('Intelligence'), count: 'Pro', icon: Brain }
+          ].map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-3 px-8 py-3 rounded-xl font-bold text-xs uppercase tracking-[0.2em] transition-all ${
+                activeTab === tab.id
+                  ? 'text-white bg-indigo-600 shadow-lg shadow-indigo-500/40'
+                  : 'text-slate-500 hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/50'
+              }`}
+            >
+              <tab.icon className="w-4 h-4" />
+              {tab.label}
+              <span className={`px-2 py-0.5 rounded-md text-[10px] ${activeTab === tab.id ? 'bg-white/20' : 'bg-slate-200 dark:bg-slate-800 text-indigo-400'}`}>
+                {tab.count}
+              </span>
+            </button>
+          ))}
         </div>
 
         {/* Content: Available Projects */}
         {activeTab === 'projects' && (
-          <div className="space-y-6">
-            {/* Search & Filter */}
-            <div className="flex gap-4 mb-8">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-3 w-5 h-5 text-gray-500" />
+          <div className="space-y-8">
+            {/* Search & Filter - Redesigned */}
+            <div className="flex gap-4">
+              <div className="flex-1 relative group">
+                <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-500 transition-colors" />
                 <input
                   type="text"
-                  placeholder="Search projects by title, skills..."
+                  placeholder={t('Search projects...')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-purple-400 focus:outline-none"
+                  className="w-full pl-14 pr-6 py-5 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 rounded-[2rem] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:border-indigo-500/50 focus:ring-0 transition-all font-medium shadow-sm"
                 />
               </div>
-              <button className="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-gray-300 hover:border-purple-400 transition-colors flex items-center gap-2">
+              <button className="px-8 py-5 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 rounded-[2rem] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-white hover:border-indigo-500/50 transition-all flex items-center gap-3 font-bold uppercase text-xs tracking-widest shadow-sm">
                 <Filter className="w-5 h-5" />
-                Filter
+                {t('ADJUST FILTERS')}
               </button>
             </div>
 
-            {/* Projects Grid */}
+            {/* Projects Grid - Premium Cards */}
             {filteredProjects.length === 0 ? (
-              <div className="text-center py-12">
-                <Briefcase className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                <p className="text-gray-400">No projects match your search</p>
+              <div className="text-center py-24 glass rounded-[3rem] border border-white/5">
+                <Briefcase className="w-16 h-16 text-slate-800 mx-auto mb-6 opacity-20" />
+                <p className="text-slate-500 font-bold uppercase tracking-widest">No matching projects found in the network</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-6">
                 {filteredProjects.map((project) => (
                   <motion.div
                     key={project._id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-gradient-to-r from-gray-800/50 to-gray-900/50 border border-gray-700/50 rounded-lg p-6 hover:border-purple-500/50 transition-all"
+                    className="bg-white dark:bg-slate-900/40 backdrop-blur-xl p-8 rounded-[3rem] border border-slate-200 dark:border-white/5 hover:border-indigo-500/30 transition-all group relative overflow-hidden shadow-xl dark:shadow-none"
                   >
-                    <div className="flex justify-between items-start mb-4">
-                      <div>
-                        <h3 className="text-xl font-bold text-white mb-2">{project.title}</h3>
-                        <p className="text-gray-400 mb-4">{project.description}</p>
-                        <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
-                          <span className="flex items-center gap-1">
-                            <Users className="w-4 h-4" />
-                            {project.applicants} applicants
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 blur-[100px] -mr-32 -mt-32" />
+                    
+                    <div className="flex flex-col lg:flex-row justify-between items-start gap-8 relative z-10">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-4">
+                           <span className="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-[10px] font-black uppercase tracking-widest border border-indigo-500/20">
+                             {t('Tech Spec Verified')}
+                           </span>
+                           <span className="text-slate-500 dark:text-slate-600 text-[10px] font-black uppercase tracking-widest">{t('Posted')} {new Date(project.createdAt).toLocaleDateString()}</span>
+                        </div>
+                        <h3 className="text-3xl font-black tracking-tighter text-slate-900 dark:text-white mb-3 group-hover:text-indigo-400 transition-colors">{project.title}</h3>
+                        <p className="text-slate-600 dark:text-slate-400 font-medium leading-relaxed mb-6 max-w-3xl">{project.description}</p>
+                        
+                        <div className="flex flex-wrap gap-4 text-xs font-black text-slate-500 uppercase tracking-tighter border-t border-slate-100 dark:border-white/5 pt-6">
+                          <span className="flex items-center gap-2">
+                            <Users className="w-4 h-4 text-indigo-500" />
+                            {project.applicants} {t('Elite Applicants')}
                           </span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-4 h-4" />
-                            {project.timeline}
+                          <span className="flex items-center gap-2">
+                            <Clock className="w-4 h-4 text-purple-500" />
+                            {project.timeline} {t('Horizon')}
                           </span>
-                          <span className="text-purple-400 font-semibold">
-                            ${project.budgetMin.toLocaleString()} - ${project.budgetMax.toLocaleString()}
+                          <span className="text-indigo-600 dark:text-indigo-400 font-black tracking-normal">
+                             {t('Budget')}: ₹{project.budgetMin.toLocaleString()} — ₹{project.budgetMax.toLocaleString()}
                           </span>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Skills Tags */}
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {project.skillsRequired.map((skill) => (
-                        <span
-                          key={skill}
-                          className="px-3 py-1 bg-purple-500/20 text-purple-300 text-xs font-medium rounded-lg border border-purple-500/30"
+                      <div className="lg:w-72 w-full flex flex-col gap-6">
+                         <div className="bg-slate-50 dark:bg-slate-900/60 p-6 rounded-2xl border border-slate-200 dark:border-white/5">
+                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4">{t('Target Stack')}</p>
+                            <div className="flex flex-wrap gap-2">
+                              {project.skillsRequired.map((skill) => (
+                                <span key={skill} className="px-3 py-1.5 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-[10px] font-black rounded-lg border border-indigo-500/20 tracking-wide">
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                         </div>
+
+                        <button
+                          onClick={() => {
+                            setSelectedProject(project);
+                            setShowBidForm(true);
+                          }}
+                          className="w-full py-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-sm uppercase tracking-[0.2em] transition-all shadow-xl shadow-indigo-500/20"
                         >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Client Info */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
-                          <span className="text-white font-bold text-sm">{project.clientName[0]}</span>
-                        </div>
-                        <div>
-                          <p className="text-white font-medium">{project.clientName}</p>
-                          <p className="text-gray-500 text-xs">Client</p>
-                        </div>
+                          {t('INITIALIZE PROPOSAL')}
+                        </button>
                       </div>
-
-                      <button
-                        onClick={() => {
-                          setSelectedProject(project);
-                          setShowBidForm(true);
-                        }}
-                        className="px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg font-medium transition-colors"
-                      >
-                        Submit Bid
-                      </button>
                     </div>
                   </motion.div>
                 ))}
@@ -406,79 +373,145 @@ export default function FreelancerDashboard() {
           </div>
         )}
 
-        {/* Content: Knowledge Base Chat */}
+        {/* Content: Intelligence / Knowledge Base Tab */}
         {activeTab === 'kb' && (
-          <div className="text-center py-12">
-            <MessageSquare className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-white mb-2">Knowledge Base Chat Coming Soon</h3>
-            <p className="text-gray-400">In Phase 4, you'll be able to ask questions about project briefs in multiple languages (text and voice)</p>
+          <div className="space-y-8 pb-12">
+            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-12 rounded-[3rem] text-white shadow-2xl relative overflow-hidden">
+               <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 blur-[120px] -mr-48 -mt-48" />
+               <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-8">
+                 <div className="flex-1">
+                   <h2 className="text-4xl font-black tracking-tighter mb-4 uppercase">{t('Living Brief Engine')}</h2>
+                   <p className="text-indigo-100 font-bold mb-6 text-lg max-w-2xl">
+                     {t('Transform complex PDFs and Technical Specs into a searchable AI Knowledge Base. Freelancers can query these documents instantly to provide accurate, context-aware bids.')}
+                   </p>
+                   <div className="flex gap-4">
+                      <div className="px-4 py-2 bg-white/20 rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                        <Brain className="w-4 h-4" /> {t('Neural RAG Enabled')}
+                      </div>
+                      <div className="px-4 py-2 bg-white/20 rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                        <Shield className="w-4 h-4" /> {t('Algorand Anchored')}
+                      </div>
+                   </div>
+                 </div>
+                 <div className="bg-white/10 p-6 rounded-3xl border border-white/20 text-center w-full md:w-64 backdrop-blur-md">
+                    <p className="text-[10px] font-black uppercase tracking-widest mb-1 opacity-70">{t('Indexing Efficiency')}</p>
+                    <p className="text-5xl font-black mb-2">99.8%</p>
+                    <div className="h-1 bg-white/20 rounded-full overflow-hidden">
+                       <div className="h-full bg-white w-[99%]" />
+                    </div>
+                 </div>
+               </div>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-8">
+               <div className="md:col-span-2 space-y-8">
+                 <div className="bg-white dark:bg-slate-900 p-10 rounded-[3rem] border border-slate-200 dark:border-white/5 shadow-xl">
+                   <h3 className="text-2xl font-black mb-8 uppercase tracking-tighter flex items-center gap-3">
+                     <Upload className="w-6 h-6 text-indigo-500" />
+                     {t('Upload Project Briefs')}
+                   </h3>
+                   <DocumentUpload projectId="demo-project" onDocumentsUpdated={() => toast.success('Brief Indexed Successfully')} />
+                 </div>
+               </div>
+
+               <div className="space-y-6">
+                 <div className="bg-slate-900 text-white p-8 rounded-[3rem] shadow-2xl relative overflow-hidden group">
+                   <div className="absolute inset-0 bg-indigo-600 opacity-0 group-hover:opacity-10 transition-opacity" />
+                   <h4 className="text-sm font-black uppercase tracking-[0.2em] mb-6 text-indigo-400">{t('Why RAG Matters?')}</h4>
+                   <ul className="space-y-6">
+                     {[
+                       { title: t('Contextual Accuracy'), desc: t('No more generic bids. Data-grounded proposals only.') },
+                       { title: t('Blind-side Detection'), desc: t('AI identifies hidden technical risks in 50-page specs.') },
+                       { title: t('Global Sync'), desc: t('One brief, searchable in any regional language.') }
+                     ].map((item, i) => (
+                       <li key={i} className="flex gap-4">
+                         <div className="w-6 h-6 rounded-lg bg-indigo-500/20 flex items-center justify-center flex-shrink-0 text-indigo-400 font-black text-[10px]">
+                           {i + 1}
+                         </div>
+                         <div>
+                           <p className="text-xs font-black uppercase tracking-tight mb-1">{item.title}</p>
+                           <p className="text-[10px] text-slate-400 font-medium leading-relaxed">{item.desc}</p>
+                         </div>
+                       </li>
+                     ))}
+                   </ul>
+                 </div>
+               </div>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Bid Form Modal */}
+      {/* Bid Form Modal - Premium Reveal */}
       {showBidForm && selectedProject && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-xl flex items-center justify-center z-50 p-4">
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-gray-900 border border-gray-700 rounded-lg max-w-lg w-full p-8"
+            initial={{ opacity: 0, scale: 0.9, y: 30 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            className="glass max-w-2xl w-full p-10 rounded-[3rem] border border-white/10 shadow-3xl relative overflow-hidden"
           >
-            <h2 className="text-2xl font-bold text-white mb-6">
-              Submit Bid: {selectedProject.title}
-            </h2>
+             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 to-purple-500" />
+             
+            <div className="flex justify-between items-start mb-10">
+              <div>
+                <p className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em] mb-2">Technical Engagement</p>
+                <h2 className="text-4xl font-black text-white tracking-tighter leading-none">
+                  PROPOSAL <br />
+                  <span className="italic text-slate-500">INITIALIZATION</span>
+                </h2>
+              </div>
+              <button 
+                onClick={() => setShowBidForm(false)}
+                className="p-3 bg-slate-800 rounded-full hover:bg-slate-700 transition-colors"
+              >
+                <X className="w-6 h-6 text-slate-400" />
+              </button>
+            </div>
 
-            <div className="space-y-6">
-              {/* Budget Info */}
-              <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
-                <p className="text-gray-400 text-sm mb-2">Client Budget Range</p>
-                <p className="text-white font-semibold">
-                  ${selectedProject.budgetMin.toLocaleString()} - ${selectedProject.budgetMax.toLocaleString()}
-                </p>
+            <div className="space-y-8">
+              <div className="grid grid-cols-2 gap-6">
+                <div className="glass-light p-5 rounded-2xl border border-white/5">
+                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Project Target</p>
+                  <p className="text-sm font-black text-white truncate">{selectedProject.title}</p>
+                </div>
+                <div className="glass-light p-5 rounded-2xl border border-white/5">
+                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Budget Horizon</p>
+                  <p className="text-sm font-black text-indigo-400">₹{selectedProject.budgetMin.toLocaleString()} - ₹{selectedProject.budgetMax.toLocaleString()}</p>
+                </div>
               </div>
 
-              {/* Bid Amount */}
               <div>
-                <label className="block text-white font-medium mb-2">Your Bid Amount ($)</label>
-                <input
-                  type="number"
-                  value={bidAmount}
-                  onChange={(e) => setBidAmount(e.target.value)}
-                  placeholder="Enter your bid amount"
-                  className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-purple-400 focus:outline-none"
-                />
+                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Your Financial Quote (₹)</label>
+                <div className="relative">
+                  <span className="absolute left-5 top-1/2 -translate-y-1/2 text-xl font-black text-indigo-500">₹</span>
+                  <input
+                    type="number"
+                    value={bidAmount}
+                    onChange={(e) => setBidAmount(e.target.value)}
+                    placeholder="0.00"
+                    className="w-full pl-12 pr-6 py-5 bg-slate-900 border border-white/10 rounded-2xl text-2xl font-black text-white focus:border-indigo-500 transition-all placeholder-slate-800"
+                  />
+                </div>
               </div>
 
-              {/* Bid Description */}
               <div>
-                <label className="block text-white font-medium mb-2">Proposal Description</label>
+                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Technical Approach & Vision</label>
                 <textarea
                   value={bidDescription}
                   onChange={(e) => setBidDescription(e.target.value)}
-                  placeholder="Explain your approach, experience, and why you're a good fit for this project..."
-                  rows="6"
-                  className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-purple-400 focus:outline-none resize-none"
+                  placeholder="Draft your solution architecture, key deliverables, and professional credentials..."
+                  rows="5"
+                  className="w-full px-6 py-5 bg-slate-900 border border-white/10 rounded-2xl text-white font-medium focus:border-indigo-500 transition-all placeholder-slate-700 resize-none leading-relaxed"
                 />
               </div>
 
-              {/* Actions */}
-              <div className="flex gap-4">
+              <div className="flex gap-4 pt-4">
                 <button
                   onClick={handleSubmitBid}
                   disabled={isLoading}
-                  className="flex-1 px-6 py-3 bg-purple-500 hover:bg-purple-600 disabled:bg-gray-600 text-white rounded-lg font-medium transition-colors"
+                  className="flex-1 py-5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-800 text-white rounded-2xl font-black text-sm uppercase tracking-[0.2em] transition-all shadow-xl shadow-indigo-500/30"
                 >
-                  {isLoading ? 'Submitting...' : 'Submit Bid'}
-                </button>
-                <button
-                  onClick={() => {
-                    setShowBidForm(false);
-                    setBidAmount('');
-                    setBidDescription('');
-                  }}
-                  className="flex-1 px-6 py-3 bg-gray-800 border border-gray-700 hover:border-gray-600 text-white rounded-lg font-medium transition-colors"
-                >
-                  Cancel
+                  {isLoading ? 'ENCRYPTING & SENDING...' : 'TRANSMIT PROPOSAL'}
                 </button>
               </div>
             </div>

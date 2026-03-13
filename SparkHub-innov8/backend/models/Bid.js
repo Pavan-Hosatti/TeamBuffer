@@ -3,12 +3,12 @@
 const mongoose = require('mongoose');
 const bidSchema = new mongoose.Schema(
 {
-cropListingId: {
+projectListingId: {
 type: mongoose.Schema.Types.ObjectId,
-ref: 'CropListing',
+ref: 'ProjectListing',
 required: true,
 },
-buyerId: {
+freelancerId: {
 type: String,
 required: true,
 },
@@ -16,15 +16,18 @@ bidAmount: {
 type: Number,
 required: true,
 },
+proposalText: {
+type: String,
+default: ''
+},
+comprehensionScore: {
+type: Number,
+default: 0
+},
 bidStatus: {
 type: String,
-enum: ['pending', 'won', 'lost'],
+enum: ['pending', 'shortlisted', 'awarded', 'lost', 'rejected'],
 default: 'pending',
-},
-winnerLogistics: {
-deliveryDays: Number,
-shippingCost: Number,
-estimatedDelivery: Date,
 },
 createdAt: {
 type: Date,

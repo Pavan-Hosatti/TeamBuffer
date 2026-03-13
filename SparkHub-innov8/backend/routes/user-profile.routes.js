@@ -1,14 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/authMiddleware');
-const Farmer = require('../models/Farmer');
+const User = require('../models/User');
 
-// @route   GET /api/farmer-profile/me
-// @desc    Get current farmer's profile
+// @route   GET /api/user-profile/me
+// @desc    Get current user's profile
 // @access  Private
 router.get('/me', auth, async (req, res) => {
   try {
-    const profile = await Farmer.findById(req.user.id).select('-password');
+    const profile = await User.findById(req.user.id).select('-password');
     
     if (!profile) {
       return res.status(404).json({ 
@@ -24,37 +24,37 @@ router.get('/me', auth, async (req, res) => {
   }
 });
 
-// @route   PUT /api/farmer-profile
-// @desc    Update farmer profile
+// @route   PUT /api/user-profile
+// @desc    Update user profile
 // @access  Private
 router.put('/', auth, async (req, res) => {
   try {
     const {
-      farmName,
+      businessName,
       location,
-      description,
+      bio,
       phoneNumber,
       whatsappNumber,
-      farmSize,
-      farmingType,
-      primaryCrops,
-      secondaryCrops,
+      yearsOfExperience,
+      specialization,
+      skills,
+      secondarySkills,
       expertise
     } = req.body;
     
-    const profile = await Farmer.findByIdAndUpdate(
+    const profile = await User.findByIdAndUpdate(
       req.user.id,
       {
         $set: {
-          farmName,
+          businessName,
           location,
-          description,
+          bio,
           phoneNumber,
           whatsappNumber,
-          farmSize,
-          farmingType,
-          primaryCrops,
-          secondaryCrops,
+          yearsOfExperience,
+          specialization,
+          skills,
+          secondarySkills,
           expertise,
           isProfileComplete: true
         }

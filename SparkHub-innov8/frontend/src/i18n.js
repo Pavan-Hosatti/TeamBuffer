@@ -10,7 +10,7 @@ i18n
   .init({
     // Configuration options
     fallbackLng: 'en', 
-    supportedLngs: ['en', 'kn'], // English and Kannada
+    supportedLngs: ['en', 'kn', 'hi', 'ta', 'te', 'mr', 'bn', 'ml', 'gu'], // 9 total languages
     ns: ['translation'], // Default namespace/file to load
     defaultNS: 'translation',
     

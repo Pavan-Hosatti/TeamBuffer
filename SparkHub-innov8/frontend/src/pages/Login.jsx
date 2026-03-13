@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { Eye, EyeOff, ArrowLeft, Leaf } from 'lucide-react';
-import { Toaster, toast } from 'react-hot-toast'; 
+import { Toaster, toast } from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 
@@ -10,7 +10,7 @@ const API_BASE_URL = `${import.meta.env.VITE_API_URL}/auth`;
 const LoginPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { login } = useAuth(); 
+  const { login } = useAuth();
 
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -47,16 +47,16 @@ const LoginPage = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include', 
+        credentials: 'include',
         body: JSON.stringify(formData),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        login(data); 
+        login(data);
         toast.success(t('messages.loginSuccess'), { duration: 3000 });
-        
+
         // Role-based redirect: all active roles go to marketplace dashboard
         if (data.user && data.user.role === 'freelancer') {
           console.log('✅ Freelancer login detected, redirecting to /freelancer-dashboard');
@@ -82,7 +82,7 @@ const LoginPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-green-200/50 to-green-50 dark:from-slate-900 dark:via-emerald-900/20 dark:to-slate-900 flex items-center justify-center px-4 py-8 font-sans transition-colors duration-500">
       <Toaster position="top-center" />
-      
+
       <div className="absolute inset-0 overflow-hidden">
         <style>{`
           .animate-fade-in {
@@ -112,7 +112,7 @@ const LoginPage = () => {
           {/* Header */}
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-gradient-to-r from-emerald-600 to-lime-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <Leaf className="w-8 h-8 text-white"/>
+              <Leaf className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{t('header.title')}</h1>
             <p className="text-gray-600 dark:text-gray-400">
@@ -204,11 +204,10 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full bg-gradient-to-r from-emerald-600 to-lime-600 text-white py-3 px-4 rounded-xl font-semibold transition-all shadow-lg ${
-                isLoading
-                  ? 'opacity-50 cursor-not-allowed flex items-center justify-center'
-                  : 'hover:from-emerald-700 hover:to-lime-700 hover:scale-[1.02] active:scale-[0.98] hover:shadow-xl'
-              }`}
+              className={`w-full bg-gradient-to-r from-emerald-600 to-lime-600 text-white py-3 px-4 rounded-xl font-semibold transition-all shadow-lg ${isLoading
+                ? 'opacity-50 cursor-not-allowed flex items-center justify-center'
+                : 'hover:from-emerald-700 hover:to-lime-700 hover:scale-[1.02] active:scale-[0.98] hover:shadow-xl'
+                }`}
             >
               {isLoading ? (
                 <>

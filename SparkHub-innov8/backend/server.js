@@ -86,7 +86,7 @@ app.use('/public', express.static(path.join(__dirname, 'public')));
 app.get('/', (req, res) => {
     res.json({
         success: true,
-        message: 'Farm2Market Backend Running!',
+        message: 'BidBuddy Platform API Running!',
         environment: process.env.NODE_ENV || 'development',
         mlServiceUrl: ML_SERVICE_URL,
         timestamp: new Date().toISOString()
@@ -128,7 +128,7 @@ app.get('/api/ml-status', async (req, res) => {
 });
 
 // ✅ IMPORT ROUTES WITH ERROR HANDLING
-let authRoutes, cropListingRoutes, bidRoutes, voiceRoutes, predictRoutes, farmerProfileRoutes, bidbuddyRoutes;
+let authRoutes, projectListingRoutes, bidRoutes, voiceRoutes, predictRoutes, userProfileRoutes, bidbuddyRoutes;
 
 try {
     bidbuddyRoutes = require('./routes/bidbuddy.routes');
@@ -145,10 +145,10 @@ try {
 }
 
 try {
-    cropListingRoutes = require('./routes/cropListingRoutes');
-    console.log('✅ Crop listing routes loaded');
+    projectListingRoutes = require('./routes/projectListingRoutes');
+    console.log('✅ Project listing routes loaded');
 } catch (err) {
-    console.error('❌ Error loading crop listing routes:', err.message);
+    console.error('❌ Error loading project listing routes:', err.message);
 }
 
 try {
@@ -172,23 +172,28 @@ try {
     console.error('❌ Error loading predict routes:', err.message);
 }
 
+try {
+    userProfileRoutes = require('./routes/user-profile.routes');
+    console.log('✅ User profile routes loaded');
+} catch (err) {
+    console.error('❌ Error loading user profile routes:', err.message);
+}
 
 try {
-    farmerProfileRoutes = require('./routes/farmer-profile.routes');
-    console.log('✅ Farmer profile routes loaded');
+    // Legacy support for grader if needed, otherwise skip
+    // aiGraderRoutes = require('./routes/aiGraderRouter');
 } catch (err) {
-    console.error('❌ Error loading farmer profile routes:', err.message);
+    // console.error('❌ Error loading grader routes:', err.message);
 }
 
 // ✅ MOUNT ROUTES (ONLY IF THEY LOADED SUCCESSFULLY)
 if (bidbuddyRoutes) app.use('/api/bidbuddy', bidbuddyRoutes);
 if (authRoutes) app.use('/api/auth', authRoutes);
-if (cropListingRoutes) app.use('/api/crops', cropListingRoutes);
+if (projectListingRoutes) app.use('/api/projects', projectListingRoutes);
 if (bidRoutes) app.use('/api/bids', bidRoutes);
 if (voiceRoutes) app.use('/api/voice', voiceRoutes);
 if (predictRoutes) app.use('/api/predict', predictRoutes);
-// Mount the route (around line 100-110)
-if (farmerProfileRoutes) app.use('/api/farmer-profile', farmerProfileRoutes);
+if (userProfileRoutes) app.use('/api/user-profile', userProfileRoutes);
 app.use('/api/map', mapRoutes);
 
 
@@ -198,11 +203,11 @@ console.log('   - GET /api/health');
 if (bidbuddyRoutes) console.log('   - /api/bidbuddy/*');
 console.log('   - GET /api/ml-status');
 if (authRoutes) console.log('   - /api/auth/*');
-if (cropListingRoutes) console.log('   - /api/crops/*');
+if (projectListingRoutes) console.log('   - /api/projects/*');
 if (bidRoutes) console.log('   - /api/bids/*');
 if (voiceRoutes) console.log('   - /api/voice/*');
 if (predictRoutes) console.log('   - /api/predict/*');
-if (farmerProfileRoutes) console.log('   - /api/farmer-profile/*');
+if (userProfileRoutes) console.log('   - /api/user-profile/*');
 
 // ✅ CONNECT TO DATABASE
 mongoose.connect(process.env.MONGO_URI)
@@ -228,8 +233,8 @@ app.use((req, res, next) => {
             'GET /api/ml-status',
             'POST /api/auth/register',
             'POST /api/auth/login',
-            'POST /api/crops/submit-for-grading',
-            'GET /api/crops/marketplace'
+            'POST /api/bidbuddy/projects',
+            'GET /api/bidbuddy/projects'
         ]
     });
 });

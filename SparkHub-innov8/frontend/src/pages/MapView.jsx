@@ -12,9 +12,9 @@ L.Icon.Default.mergeOptions({
   shadowUrl: '/marker-shadow.png',
 });
 
-// Custom icon for farmers
-const farmerIcon = new L.Icon({
-  iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
+// Custom icon for clients/projects
+const projectIcon = new L.Icon({
+  iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png', // Or a more suitable project icon
   iconSize: [40, 40],
   iconAnchor: [20, 40],
   popupAnchor: [0, -40]
@@ -28,7 +28,7 @@ const userIcon = new L.Icon({
   popupAnchor: [0, -35]
 });
 
-const MapView = ({ cropType = '', isDarkMode }) => {
+const MapView = ({ projectType = '', isDarkMode }) => {
   const [userLocation, setUserLocation] = useState(null);
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -58,7 +58,7 @@ const MapView = ({ cropType = '', isDarkMode }) => {
     setLoading(true);
     try {
       const response = await axios.get('/api/marketplace/map/listings', {
-        params: { cropType }
+        params: { projectType }
       });
       
       if (response.data.success) {
@@ -73,14 +73,14 @@ const MapView = ({ cropType = '', isDarkMode }) => {
 
   useEffect(() => {
     fetchListings();
-  }, [cropType]);
+  }, [projectType]);
 
   if (!userLocation) {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Getting your location...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Locating workspace...</p>
         </div>
       </div>
     );
@@ -102,7 +102,7 @@ const MapView = ({ cropType = '', isDarkMode }) => {
       <div className={`p-4 ${isDarkMode ? 'bg-gray-800' : 'bg-white'} border-b`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h3 className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
-            🌾 Find Farmers Near You
+            📍 Explore Nearby Client Projects
             {nearbyListings.length > 0 && ` (${nearbyListings.length} found)`}
           </h3>
           
@@ -126,11 +126,11 @@ const MapView = ({ cropType = '', isDarkMode }) => {
                 loading 
                   ? 'bg-gray-400 cursor-not-allowed' 
                   : isDarkMode 
-                    ? 'bg-green-600 hover:bg-green-700 text-white' 
-                    : 'bg-green-500 hover:bg-green-600 text-white'
+                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white' 
+                    : 'bg-indigo-500 hover:bg-indigo-600 text-white'
               }`}
             >
-              {loading ? 'Loading...' : 'Refresh'}
+              {loading ? 'Refreshing...' : 'Refresh'}
             </button>
           </div>
         </div>
@@ -142,71 +142,58 @@ const MapView = ({ cropType = '', isDarkMode }) => {
           zoom={8}
           className="h-full w-full"
         >
-          {/* OpenStreetMap tiles - FREE */}
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           />
           
-          {/* User location */}
           <Marker position={[userLocation.lat, userLocation.lng]} icon={userIcon}>
-            <Popup>You are here</Popup>
+            <Popup>Current Office</Popup>
           </Marker>
           
-          {/* Search radius circle */}
           <Circle
             center={[userLocation.lat, userLocation.lng]}
             radius={radius * 1000}
             pathOptions={{
-              color: '#10B981',
-              fillColor: '#10B981',
+              color: '#6366F1',
+              fillColor: '#6366F1',
               fillOpacity: 0.1,
               weight: 2
             }}
           />
           
-          {/* Farmer markers */}
-          {nearbyListings.map((listing, index) => (
+          {nearbyListings.map((listing) => (
             <Marker
               key={listing.id}
               position={[listing.location.lat, listing.location.lng]}
-              icon={farmerIcon}
+              icon={projectIcon}
               eventHandlers={{
                 click: () => setSelectedListing(listing)
               }}
             >
               <Popup>
                 <div className="p-2 min-w-[250px]">
-                  <h4 className="font-bold text-lg text-green-700">
-                    {listing.crop} ({listing.grade})
+                  <h4 className="font-bold text-lg text-indigo-700">
+                    {listing.projectTitle}
                   </h4>
                   <p className="text-sm text-gray-600">
-                    <strong>Farmer:</strong> {listing.farmer?.name}
+                    <strong>Client:</strong> {listing.client?.name || 'Verified Client'}
                   </p>
                   <p className="text-sm text-gray-600">
-                    <strong>Price:</strong> ₹{listing.pricePerKg}/kg
+                    <strong>Budget:</strong> ₹{listing.budget?.toLocaleString()}
                   </p>
                   <p className="text-sm text-gray-600">
-                    <strong>Quantity:</strong> {listing.quantityKg} kg
+                    <strong>Location:</strong> {listing.location.address || 'Remote'}
                   </p>
-                  <p className="text-sm text-gray-600">
-                    <strong>Location:</strong> {listing.location.address}
-                  </p>
-                  {listing.farmer?.phone && (
-                    <p className="text-sm text-gray-600">
-                      <strong>Phone:</strong> {listing.farmer.phone}
-                    </p>
-                  )}
                   <button
                     onClick={() => {
-                      // Set this as selected crop in main marketplace
-                      window.dispatchEvent(new CustomEvent('selectCrop', { 
-                        detail: { cropId: listing.id } 
+                      window.dispatchEvent(new CustomEvent('selectProject', { 
+                        detail: { projectId: listing.id } 
                       }));
                     }}
-                    className="mt-2 w-full bg-green-500 hover:bg-green-600 text-white py-1 rounded text-sm"
+                    className="mt-2 w-full bg-indigo-500 hover:bg-indigo-600 text-white py-1 rounded text-sm"
                   >
-                    View in Marketplace
+                    View Project
                   </button>
                 </div>
               </Popup>
@@ -215,13 +202,12 @@ const MapView = ({ cropType = '', isDarkMode }) => {
         </MapContainer>
       </div>
 
-      {/* Selected listing details */}
       {selectedListing && (
         <div className={`p-4 ${isDarkMode ? 'bg-gray-800 border-t border-gray-700' : 'bg-white border-t border-gray-200'}`}>
           <div className="flex justify-between items-start">
             <div>
               <h4 className={`font-bold text-lg ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-                {selectedListing.crop} ({selectedListing.grade})
+                {selectedListing.projectTitle}
               </h4>
               <p className={`text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
                 {selectedListing.location.address}, {selectedListing.location.city}
@@ -237,32 +223,32 @@ const MapView = ({ cropType = '', isDarkMode }) => {
           
           <div className="grid grid-cols-2 gap-4 mt-3">
             <div>
-              <p className="text-sm text-gray-500">Price</p>
-              <p className="font-bold text-green-600">₹{selectedListing.pricePerKg}/kg</p>
+              <p className="text-sm text-gray-500">Est. Budget</p>
+              <p className="font-bold text-indigo-600">₹{selectedListing.budget?.toLocaleString()}</p>
             </div>
             <div>
-              <p className="text-sm text-gray-500">Available</p>
-              <p className="font-bold">{selectedListing.quantityKg} kg</p>
+              <p className="text-sm text-gray-500">Duration</p>
+              <p className="font-bold">{selectedListing.durationWeeks || 4} Weeks</p>
             </div>
             <div>
-              <p className="text-sm text-gray-500">Farmer</p>
-              <p className="font-bold">{selectedListing.farmer?.name}</p>
+              <p className="text-sm text-gray-500">Client</p>
+              <p className="font-bold">{selectedListing.client?.name || 'Verified Client'}</p>
             </div>
             <div>
-              <p className="text-sm text-gray-500">Rating</p>
-              <p className="font-bold">{selectedListing.farmer?.rating || 'N/A'}/5</p>
+              <p className="text-sm text-gray-500">Complexity</p>
+              <p className="font-bold">{selectedListing.complexity || 'Intermediate'}</p>
             </div>
           </div>
           
           <button
             onClick={() => {
-              window.dispatchEvent(new CustomEvent('selectCrop', { 
-                detail: { cropId: selectedListing.id } 
+              window.dispatchEvent(new CustomEvent('selectProject', { 
+                detail: { projectId: selectedListing.id } 
               }));
             }}
-            className="mt-4 w-full bg-indigo-500 hover:bg-indigo-600 text-white py-2 rounded-lg font-medium"
+            className="mt-4 w-full bg-indigo-500 hover:bg-indigo-600 text-white py-2 rounded-lg font-medium shadow-lg hover:shadow-indigo-500/50 transition-all font-bold"
           >
-            Place Bid on This Crop
+            BID ON THIS PROJECT
           </button>
         </div>
       )}
@@ -270,9 +256,8 @@ const MapView = ({ cropType = '', isDarkMode }) => {
   );
 };
 
-// Helper function to calculate distance between two coordinates
 function calculateDistance(lat1, lon1, lat2, lon2) {
-  const R = 6371; // Earth's radius in km
+  const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
   const dLon = (lon2 - lon1) * Math.PI / 180;
   const a = 

@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, X, File, CheckCircle, AlertCircle, Loader, FileText, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 /**
  * DocumentUpload Component
@@ -16,6 +17,7 @@ import toast from 'react-hot-toast';
 
 export default function DocumentUpload({ projectId, onDocumentsUpdated = () => {} }) {
   const fileInputRef = useRef(null);
+  const { t } = useTranslation();
   
   // State management
   const [uploadedFiles, setUploadedFiles] = useState([]);
@@ -209,20 +211,20 @@ export default function DocumentUpload({ projectId, onDocumentsUpdated = () => {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 border border-purple-500/30 rounded-lg p-4"
+          className="bg-indigo-500/10 border border-indigo-500/20 rounded-2xl p-6"
         >
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-3 gap-4 text-center">
             <div>
-              <p className="text-gray-400 text-sm">Documents</p>
-              <p className="text-white font-bold text-lg">{completedCount}/{uploadedFiles.length}</p>
+              <p className="text-indigo-300/70 font-black text-[10px] uppercase tracking-widest mb-1">Documents</p>
+              <p className="text-white font-black text-2xl">{completedCount}/{uploadedFiles.length}</p>
+            </div>
+            <div className="border-x border-white/5">
+              <p className="text-indigo-300/70 font-black text-[10px] uppercase tracking-widest mb-1">Total Chunks</p>
+              <p className="text-white font-black text-2xl">{totalChunks}</p>
             </div>
             <div>
-              <p className="text-gray-400 text-sm">Total Chunks</p>
-              <p className="text-white font-bold text-lg">{totalChunks}</p>
-            </div>
-            <div>
-              <p className="text-gray-400 text-sm">Status</p>
-              <p className="text-purple-400 font-bold text-sm">
+              <p className="text-indigo-300/70 font-black text-[10px] uppercase tracking-widest mb-1">Status</p>
+              <p className="text-indigo-400 font-black text-xs uppercase tracking-widest mt-2">
                 {isUploading ? 'Processing...' : 'Ready for RAG'}
               </p>
             </div>
@@ -236,10 +238,10 @@ export default function DocumentUpload({ projectId, onDocumentsUpdated = () => {
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => fileInputRef.current?.click()}
-        className={`relative border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-all ${
+        className={`relative border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all ${
           isDragging
-            ? 'border-purple-500 bg-purple-500/10'
-            : 'border-gray-600 hover:border-purple-500/50 bg-gray-800/30 hover:bg-gray-800/50'
+            ? 'border-indigo-500 bg-indigo-500/10'
+            : 'border-indigo-500/30 hover:border-indigo-500 hover:bg-indigo-500/5 bg-slate-900/50'
         }`}
       >
         <input
@@ -256,17 +258,17 @@ export default function DocumentUpload({ projectId, onDocumentsUpdated = () => {
           animate={{ scale: isDragging ? 1.1 : 1 }}
           className="space-y-3"
         >
-          <Upload className="w-12 h-12 text-purple-400 mx-auto" />
+          <Upload className="w-10 h-10 text-indigo-400 mx-auto mb-4" />
           <div>
-            <p className="text-white font-semibold">Drop your project documents here</p>
-            <p className="text-gray-400 text-sm mt-1">
-              Support: PDF, Word, Text, Excel • Max 50MB per file
+            <p className="text-white font-black uppercase tracking-widest text-xs">{t ? t('Drop your project documents here') : 'Drop your project documents here'}</p>
+            <p className="text-slate-500 font-bold text-[10px] uppercase tracking-widest mt-2 block">
+              {t ? t('Support: PDF, Word, Text, Excel • Max 50MB per file') : 'Support: PDF, Word, Text, Excel • Max 50MB per file'}
             </p>
           </div>
           <button
-            className="mt-4 px-6 py-2 bg-purple-500/20 border border-purple-500/50 text-purple-300 rounded-lg hover:bg-purple-500/30 transition-colors text-sm"
+            className="mt-6 px-6 py-3 bg-slate-800 hover:bg-indigo-600 border border-white/5 transition-colors text-white font-black text-[10px] uppercase tracking-[0.2em] rounded-xl"
           >
-            or click to browse
+            {t ? t('Or click to browse') : 'Or click to browse'}
           </button>
         </motion.div>
       </motion.div>

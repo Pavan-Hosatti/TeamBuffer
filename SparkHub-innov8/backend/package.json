@@ -1,7 +1,7 @@
 {
   "name": "platform-api",
   "version": "1.0.0",
-  "description": "Farm2Market API - Backend services for crop marketplace and farmer platform",
+  "description": "SparkHub Platform API - Backend services for freelancer bidding and project management",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
@@ -9,7 +9,7 @@
     "dev": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["farm2market", "api", "agriculture"],
+  "keywords": ["sparkhub", "api", "freelancer", "bidding-platform"],
   "author": "",
   "license": "MIT",
   "dependencies": {

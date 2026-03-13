@@ -54,13 +54,27 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    // ✅ NEW: Demo Login for judges
+    const demoLogin = () => {
+        const demoUser = {
+            id: 'demo_judge',
+            name: 'Expert Judge',
+            email: 'judge@demo.com',
+            role: 'freelancer'
+        };
+        const demoToken = 'demo-token-judge-123';
+        setUser(demoUser);
+        setToken(demoToken);
+    };
+
     const value = {
         user,
         token, // 🔥 Expose token for API calls
         isAuthenticated,
         isAuthReady,
         login,
-        logout
+        logout,
+        demoLogin
     };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -2,12 +2,12 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-const farmerSchema = new mongoose.Schema({
+const userSchema = new mongoose.Schema({
     name: {
         type: String,
-        required: [true, 'Please provide a farm name'],
+        required: [true, 'Please provide a name'],
         trim: true,
-        maxlength: [100, 'Farm name cannot exceed 100 characters']
+        maxlength: [100, 'Name cannot exceed 100 characters']
     },
     email: {
         type: String,
@@ -27,8 +27,8 @@ const farmerSchema = new mongoose.Schema({
         enum: ['freelancer', 'buyer', 'admin'], // ✅ Updated for marketplace
         default: 'freelancer' // ✅ Default to freelancer
     },
-    // ✅ NEW: Profile fields (optional)
-    farmName: {
+    // ✅ Generic Profile fields
+    businessName: {
         type: String,
         default: function() { return this.name; } // Use name as default
     },
@@ -36,7 +36,7 @@ const farmerSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
-    description: {
+    bio: {
         type: String,
         default: ''
     },
@@ -48,26 +48,19 @@ const farmerSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
-  farmSize: {
-    value: {
+    yearsOfExperience: {
+        type: Number,
+        default: 0
+    },
+    specialization: {
         type: String,
         default: ''
     },
-    unit: {
-        type: String,
-        enum: ['acres', 'hectares', 'sqft'],
-        default: 'acres'
-    }
-},
-    farmingType: {
-        type: String,
-        default: ''
-    },
-    primaryCrops: {
+    skills: {
         type: [String],
         default: []
     },
-    secondaryCrops: {
+    secondarySkills: {
         type: [String],
         default: []
     },
@@ -86,7 +79,7 @@ const farmerSchema = new mongoose.Schema({
 });
 
 // --- MIDDLEWARE: Hash password before saving ---
-farmerSchema.pre('save', async function(next) {
+userSchema.pre('save', async function(next) {
     if (!this.isModified('password')) {
         return next();
     }
@@ -101,7 +94,7 @@ farmerSchema.pre('save', async function(next) {
 });
 
 // --- INSTANCE METHOD: Sign JWT Token ---
-farmerSchema.methods.getSignedJwtToken = function() {
+userSchema.methods.getSignedJwtToken = function() {
     return jwt.sign(
         { id: this._id },
         process.env.JWT_SECRET,
@@ -110,8 +103,8 @@ farmerSchema.methods.getSignedJwtToken = function() {
 };
 
 // --- INSTANCE METHOD: Compare Passwords ---
-farmerSchema.methods.matchPassword = async function(enteredPassword) {
+userSchema.methods.matchPassword = async function(enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
 
-module.exports = mongoose.model('Farmer', farmerSchema);
+module.exports = mongoose.model('User', userSchema);

@@ -45,7 +45,7 @@ export class NetworkStatusService {
 
 // ============= LOCAL STORAGE CACHE =============
 export class CacheService {
-  constructor(storageName = 'sparkhub_cache') {
+  constructor(storageName = 'bidbuddy_cache') {
     this.storageName = storageName;
   }
 

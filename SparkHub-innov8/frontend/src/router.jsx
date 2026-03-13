@@ -4,14 +4,15 @@ import App from './App.jsx';
 import Home from './pages/Home.jsx';
 import FreelancerDashboard from './pages/FreelancerDashboard.jsx';
 import FreelanceHub from './pages/FreelanceHub.jsx';
-import AIGrader from './pages/AIGRader.jsx';
-import ProduceDetails from './pages/ProduceDetails.jsx';
-import Marketplace from './pages/Marketplace.jsx';
+import ProjectGrader from './pages/ProjectGrader.jsx';
+import ProjectDetails from './pages/ProjectDetails.jsx';
+import ProjectsMarketplace from './pages/ProjectsMarketplace.jsx';
 import Login from './pages/Login.jsx';
 import Profile from './pages/Profile.jsx';
 import Signup from './pages/Signup.jsx';
-import CropPrediction from './pages/CropPrediction.jsx';
+import ProjectPrediction from './pages/ProjectPrediction.jsx';
 import Settings from './pages/Settings.jsx';
+import ClientDashboard from './pages/ClientDashboard.jsx';
 
 const PlaceholderPage = ({ title }) => (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 pt-20 flex items-center justify-center">
@@ -36,17 +37,18 @@ export const router = createBrowserRouter([
             { path: '/freelance-hub', element: <FreelanceHub /> },
             { path: '/login', element: <Login /> },
             { path: '/signup', element: <Signup /> },
-            { path: '/crop-prediction', element: <CropPrediction /> },
+            { path: '/project-prediction', element: <ProjectPrediction /> },
             { path: '/settings', element: <Settings /> },
 
-            { path: '/ai-grader', element: <AIGrader /> },
-            { path: '/ProduceDetails/:id', element: <ProduceDetails /> },
-            { path: '/Marketplace', element: <Marketplace /> },
+            { path: '/project-grader', element: <ProjectGrader /> },
+            { path: '/project-details/:id', element: <ProjectDetails /> },
+            { path: '/marketplace', element: <ProjectsMarketplace /> },
             { path: '/profile', element: <Profile /> },
             { path: '/register', element: <Signup /> },
+            { path: '/client-dashboard', element: <ClientDashboard /> },
 
             { path: '/how-it-works', element: <PlaceholderPage title="How It Works" /> },
-            { path: '/farmers', element: <PlaceholderPage title="For Freelancers" /> },
+            { path: '/freelancers', element: <PlaceholderPage title="For Freelancers" /> },
             { path: '/buyers', element: <PlaceholderPage title="For Clients" /> },
             { path: '/success-stories', element: <PlaceholderPage title="Success Stories" /> },
             { path: '/pricing', element: <PlaceholderPage title="Pricing" /> },

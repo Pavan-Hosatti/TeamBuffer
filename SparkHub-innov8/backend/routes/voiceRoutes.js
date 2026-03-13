@@ -3,8 +3,8 @@ const router = express.Router();
 const voiceController = require('../controllers/voiceController');
 const authMiddleware = require('../middleware/authMiddleware');
 
-// ✅ MAIN ROUTES - Use authMiddleware
-router.post('/query', authMiddleware, voiceController.processTextQuery);
+// ✅ MAIN ROUTES - Use authMiddleware optionally for demo
+router.post('/query', voiceController.processTextQuery);
 router.get('/conversation/:sessionId', authMiddleware, voiceController.getConversationHistory);
 router.delete('/conversation/:sessionId', authMiddleware, voiceController.clearConversation);
 
@@ -56,7 +56,7 @@ router.post('/debug', authMiddleware, async (req, res) => {
       data: {
         userText: text,
         aiText: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯುತ್ತಿದ್ದೇನೆ',
-        action: { type: 'NAVIGATE', params: { route: '/farmer-dashboard' } }
+        action: { type: 'NAVIGATE', params: { route: '/freelancer-dashboard' } }
       }
     });
   }

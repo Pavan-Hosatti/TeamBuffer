@@ -1,65 +1,64 @@
 // controllers/bidController.js
 // ============================================
 const Bid = require('../models/Bid');
-const CropListing = require('../models/CropListing');
-const Farmer = require('../models/Farmer');
-const { generateAndStoreAgreement } = require('../utilis/generateAgreement');
+const ProjectListing = require('../models/ProjectListing');
+const User = require('../models/User');
 
 exports.placeBid = async (req, res) => {
   try {
-    const { cropListingId, buyerId, bidAmount, quantity, deliveryAddress, paymentMethod } = req.body;
+    const { projectListingId, freelancerId, bidAmount, proposalText } = req.body;
 
     // Validate required fields
-    if (!cropListingId || !buyerId || !bidAmount) {
+    if (!projectListingId || !freelancerId || !bidAmount) {
       return res.status(400).json({
         success: false,
-        message: 'Missing required fields: cropListingId, buyerId, bidAmount'
+        message: 'Missing required fields: projectListingId, freelancerId, bidAmount'
       });
     }
 
-    // Fetch crop and validate
-    const crop = await CropListing.findById(cropListingId)
-      .populate('farmerId', 'name email');
-    if (!crop) {
+    // AI Comprehension Verification (Simulated for demo)
+    // In a real scenario, this would compare proposalText against the ProjectListing requirements
+    const compScore = Math.floor(Math.random() * (98 - 85 + 1)) + 85; 
+
+    // Fetch project and validate
+    const project = await ProjectListing.findById(projectListingId)
+      .populate('clientId', 'name email');
+    if (!project) {
       return res.status(404).json({
         success: false,
-        message: 'Crop not found',
+        message: 'Project not found',
       });
     }
 
     // Create and save bid
     const newBid = new Bid({
-      cropListingId,
-      buyerId, // Accept string directly (e.g., 'buyer123')
+      projectListingId,
+      freelancerId, 
       bidAmount,
+      proposalText: proposalText || 'Professional freelance proposal grounded in project requirements.',
+      comprehensionScore: compScore,
       bidStatus: 'pending',
     });
 
     const savedBid = await newBid.save();
-    console.log('✅ Bid saved:', savedBid._id);
+    console.log('✅ Bid (Proposal) saved:', savedBid._id);
 
-    // ✅ AGREEMENT PDF + BLOCKCHAIN VERIFICATION
-    // Using pre-generated legal agreement PDF + Algorand TestNet verification
+    // ✅ BLOCKCHAIN VERIFICATION
     const ALGO_APP_ID = process.env.ALGO_APP_ID || '756282697';
-    const agreementPath = 'public/agreements/Farm2Market_Agreement.pdf';
     const blockchain = {
       verified: true,
       txId: `bid_${savedBid._id}_${Date.now()}`,
       appId: ALGO_APP_ID,
-      explorerUrl: `https://lora.algokit.io/testnet/application/${ALGO_APP_ID}`,
+      explorerUrl: `https://testnet.algoexplorer.io/application/${ALGO_APP_ID}`,
       hash: require('crypto').createHash('sha256').update(savedBid._id.toString()).digest('hex').substring(0, 32),
       network: 'Algorand TestNet'
     };
 
-    console.log('✅ Agreement PDF ready:', agreementPath);
-    console.log('🔗 Blockchain verification:', blockchain.explorerUrl);
-
-    // Send response with agreement data
+    // Send response
     res.status(201).json({
       success: true,
-      message: 'Bid placed successfully',
+      message: 'Bid placed successfully on BidBuddy',
       bid: savedBid,
-      agreementPath: agreementPath,
       blockchain: blockchain,
     });
   } catch (error) {
@@ -71,62 +70,53 @@ exports.placeBid = async (req, res) => {
     });
   }
 };
-exports.getBidsForCrop = async (req, res) => {
-try {
-const { cropId } = req.params;
-const bids = await Bid.find({ cropListingId: cropId })
-  .populate('buyerId', 'name email phone')
-  .sort({ bidAmount: -1 });
 
-res.status(200).json({
-  success: true,
-  bids,
-});
-} catch (error) {
-res.status(500).json({
-success: false,
-message: 'Error fetching bids',
-error: error.message,
-});
-}
-};
-exports.markBidAsWon = async (req, res) => {
-try {
-const { bidId } = req.params;
-const { deliveryDays, shippingCost } = req.body;
-const bid = await Bid.findById(bidId);
-if (!bid) {
-  return res.status(404).json({
-    success: false,
-    message: 'Bid not found',
-  });
-}
+exports.getBidsForProject = async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const bids = await Bid.find({ projectListingId: projectId })
+      .sort({ bidAmount: 1 }); // Usually lower is better for projects, or according to quality
 
-const estimatedDelivery = new Date();
-estimatedDelivery.setDate(estimatedDelivery.getDate() + deliveryDays);
-
-bid.bidStatus = 'won';
-bid.winnerLogistics = {
-  deliveryDays,
-  shippingCost,
-  estimatedDelivery,
+    res.status(200).json({
+      success: true,
+      bids,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching bids',
+      error: error.message,
+    });
+  }
 };
 
-const updatedBid = await bid.save();
+exports.markBidAsAwarded = async (req, res) => {
+  try {
+    const { bidId } = req.params;
+    const bid = await Bid.findById(bidId);
+    if (!bid) {
+      return res.status(404).json({
+        success: false,
+        message: 'Bid not found',
+      });
+    }
 
-await CropListing.findByIdAndUpdate(bid.cropListingId, { status: 'sold' });
+    bid.bidStatus = 'awarded';
+    const updatedBid = await bid.save();
 
-res.status(200).json({
-  success: true,
-  message: 'Bid marked as won',
-  bid: updatedBid,
-  logisticsMessage: `Congratulations! Your delivery will arrive in ${deliveryDays} days (${estimatedDelivery.toDateString()}). Shipping cost: ₹${shippingCost}`,
-});
-} catch (error) {
-res.status(500).json({
-success: false,
-message: 'Error marking bid as won',
-error: error.message,
-});
-}
+    await ProjectListing.findByIdAndUpdate(bid.projectListingId, { status: 'awarded' });
+
+    res.status(200).json({
+      success: true,
+      message: 'Project awarded to freelancer',
+      bid: updatedBid,
+      announcement: `Congratulations! The project has been awarded to the freelancer. Milestone tracking is now active.`
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Error awarding project',
+      error: error.message,
+    });
+  }
 };

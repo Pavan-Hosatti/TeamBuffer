@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Bell, User, Settings, LogOut, Menu, X, Home, MessageCircle, Plus, Moon, Sun, ShoppingCart, Tractor, Leaf, Briefcase } from 'lucide-react';
+import { Search, Bell, User, Settings, LogOut, Menu, X, Home, MessageCircle, Plus, Moon, Sun, ShoppingCart, Tractor, Leaf, Briefcase, Globe, Layout } from 'lucide-react';
 // -----------------------------------------------------------
 // 💡 NEW: Import useTranslation for internationalization
 import { useTranslation } from 'react-i18next'; 
@@ -32,7 +32,7 @@ const Header = ({ isDark, toggleTheme }) => {
   // -----------------------------------------------------------
 
   // 💡 FIX 1: Use the Context state for user and auth status
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout, demoLogin } = useAuth();
   
   const [notifications, setNotifications] = useState(mockNotifications);
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,9 +40,11 @@ const Header = ({ isDark, toggleTheme }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false);
 
   const profileDropdownRef = useRef(null);
   const notificationsDropdownRef = useRef(null);
+  const languageDropdownRef = useRef(null);
 
   const useClickOutsideLogic = (ref, handler) => {
     const listener = useCallback((event) => {
@@ -64,6 +66,7 @@ const Header = ({ isDark, toggleTheme }) => {
   
   useClickOutsideLogic(profileDropdownRef, () => setIsProfileOpen(false));
   useClickOutsideLogic(notificationsDropdownRef, () => setIsNotificationsOpen(false));
+  useClickOutsideLogic(languageDropdownRef, () => setIsLanguageOpen(false));
 
   // Theme initialization is now handled via prop from App.jsx
   
@@ -111,16 +114,15 @@ const Header = ({ isDark, toggleTheme }) => {
 
   const dashboardInfo = isAuthenticated 
     ? getDashboardInfo() 
-    // 💡 WRAPPED TEXT: Dashboard (for unauthenticated fallback)
     : { name: t('Dashboard'), href: '/login', icon: User };
 
+  const clientDashboardInfo = { name: t('Client'), href: '/client-dashboard', icon: Layout };
+
   const navItems = [
-    // 💡 WRAPPED TEXT: Home, Marketplace, AIGrader
     { name: t('Home'), href: '/', icon: Home, isProtected: false },
-    { name: t('Marketplace'), href: '/marketplace', icon: MessageCircle, isProtected: false },
-    { name: t('AIGrader'), href: '/aigrader', icon: Plus, isProtected: false },
-    // Use the dynamic dashboardInfo here
-    { name: dashboardInfo.name, href: dashboardInfo.href, icon: dashboardInfo.icon, isProtected: true }
+    { name: t('Marketplace'), href: '/marketplace', icon: Briefcase, isProtected: false },
+    { name: dashboardInfo.name, href: dashboardInfo.href, icon: dashboardInfo.icon, isProtected: true },
+    { name: clientDashboardInfo.name, href: clientDashboardInfo.href, icon: clientDashboardInfo.icon, isProtected: true }
   ];
 
   const unreadCount = getUnreadNotificationCount();
@@ -163,28 +165,27 @@ const Header = ({ isDark, toggleTheme }) => {
         <div className="flex justify-between items-center h-16 lg:h-20">
           
           {/* Group 1: Logo and Desktop Nav Links */}
-          <div className="flex items-center space-x-6">
+          <div className="flex items-center space-x-8">
 
             {/* Left: Logo */}
-            <motion.div whileHover={{ scale: 1.05 }} className="flex items-center gap-3 flex-shrink-0">
-              <Link to="/" className="flex items-center gap-2">
-                {/* Logo Icon */}
-                <div className="w-8 h-8 lg:w-10 lg:h-10 bg-green-600 rounded-full flex items-center justify-center">
-                  <Leaf className="w-5 h-5 lg:w-6 lg:h-6 text-white"/>
+            <motion.div whileHover={{ scale: 1.02 }} className="flex items-center gap-3 flex-shrink-0">
+              <Link to="/" className="flex items-center gap-3">
+                {/* Logo Icon - Now Indigo for tech feel */}
+                <div className="w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                  <Briefcase className="w-6 h-6 text-white"/>
                 </div>
                 <div className="hidden sm:block">
                   {/* Brand Name */}
-                  <span className="text-xl lg:text-2xl font-black text-gray-900 dark:text-white transition-colors duration-500">{t('SparkHub')}</span>
-                  <div className="text-xs text-gray-500 dark:text-gray-400 -mt-1 font-medium tracking-wide transition-colors duration-500">{t('Client & Freelancer Workspace')}</div>
+                  <span className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter transition-colors duration-500">{t('BidBuddy')}</span>
+                  <div className="text-[10px] text-indigo-500 dark:text-indigo-400 -mt-1 font-black uppercase tracking-[0.2em] transition-colors duration-500">{t('AI-Powered Workspace')}</div>
                 </div>
               </Link>
             </motion.div>
 
-            {/* Center: Desktop Navigation (Pill-shaped, Green Active Match) */}
-            <div className="hidden lg:flex items-center space-x-1">
+            {/* Center: Desktop Navigation (Pill-shaped, Indigo Active Match) */}
+            <div className="hidden lg:flex items-center space-x-1 p-1 bg-slate-100 dark:bg-slate-800/50 rounded-2xl border border-slate-200/50 dark:border-slate-700/50">
               {navItems.map((item, index) => {
                 const isActive = location.pathname === item.href;
-                // Determine props based on protection status
                 const linkProps = (item.isProtected && !isAuthenticated)
                   ? { to: '/login', onClick: handleProtectedNavigation }
                   : { to: item.href };
@@ -193,14 +194,13 @@ const Header = ({ isDark, toggleTheme }) => {
                   <Link
                     key={index}
                     {...linkProps}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 font-medium text-sm
+                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all duration-300 font-bold text-xs uppercase tracking-widest
                       ${isActive
-                        ? 'text-white bg-green-700 shadow-md shadow-green-500/30'
-                        : 'text-gray-600 dark:text-gray-300 hover:text-green-700 dark:hover:text-green-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                        ? 'text-white bg-indigo-600 shadow-lg shadow-indigo-500/40'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-white dark:hover:bg-slate-800'
                       }`}
                   >
                     <item.icon className="w-4 h-4" />
-                    {/* The name is already translated via navItems array, so no need for t() here */}
                     <span>{item.name}</span>
                   </Link>
                 );
@@ -214,51 +214,76 @@ const Header = ({ isDark, toggleTheme }) => {
             {/* Search Bar (Desktop) */}
             <div className="hidden md:block relative">
               <form onSubmit={handleSearchSubmit} className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  // 💡 WRAPPED TEXT: Search produce...
                   placeholder={t('Search projects...')}
-                  className="w-64 pl-9 pr-3 py-2 text-sm bg-gray-100 dark:bg-gray-800 border border-transparent dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:border-green-600 focus:outline-none focus:ring-1 focus:ring-green-600 transition-all duration-200"
+                  className="w-64 pl-9 pr-3 py-2.5 text-xs font-bold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-all duration-200"
                 />
               </form>
             </div>
             
             {/* ----------------------------------------------------------- */}
-            {/* 💡 NEW UI ELEMENT: Language Switcher Buttons (Desktop View) */}
-            <div className="hidden lg:flex items-center gap-2">
+            {/* Premium Language Dropdown (Desktop) */}
+            <div className="relative" ref={languageDropdownRef}>
                 <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => changeLanguage('en')}
-                    className={`text-sm font-medium transition-colors ${i18n.language === 'en' ? 'text-green-700 dark:text-green-400 font-bold' : 'text-gray-600 dark:text-gray-400 hover:text-green-700 dark:hover:text-green-400'}`}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setIsLanguageOpen(!isLanguageOpen)}
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all text-slate-700 dark:text-slate-300 hover:border-indigo-500"
                 >
-                    EN
+                    <Globe className="w-4 h-4 text-indigo-500" />
+                    <span className="text-[10px] font-black uppercase tracking-widest">{i18n.language.toUpperCase()}</span>
                 </motion.button>
-                <span className="text-gray-400 dark:text-gray-600">|</span>
-                <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => changeLanguage('kn')}
-                    className={`text-sm font-medium transition-colors ${i18n.language === 'kn' ? 'text-green-700 dark:text-green-400 font-bold' : 'text-gray-600 dark:text-gray-400 hover:text-green-700 dark:hover:text-green-400'}`}
-                >
-                    ಕನ್ನಡ
-                </motion.button>
+
+                {isLanguageOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden py-2 max-h-[400px] overflow-y-auto z-[60]"
+                    >
+                        {[
+                            { id: 'en', label: 'English' },
+                            { id: 'kn', label: 'ಕನ್ನಡ' },
+                            { id: 'hi', label: 'हिंदी' },
+                            { id: 'ta', label: 'தமிழ்' },
+                            { id: 'te', label: 'తెలుగు' },
+                            { id: 'mr', label: 'मराठी' },
+                            { id: 'bn', label: 'বাংলা' },
+                            { id: 'ml', label: 'മലയാളം' },
+                            { id: 'gu', label: 'ગુજરાતી' }
+                        ].map((lang) => (
+                            <button
+                                key={lang.id}
+                                onClick={() => {
+                                    changeLanguage(lang.id);
+                                    setIsLanguageOpen(false);
+                                }}
+                                className={`w-full text-left px-4 py-2 text-xs font-bold transition-colors ${
+                                    i18n.language === lang.id 
+                                    ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20' 
+                                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                }`}
+                            >
+                                {lang.label}
+                            </button>
+                        ))}
+                    </motion.div>
+                )}
             </div>
             {/* ----------------------------------------------------------- */}
 
-            {/* Theme Toggle (Uses prop from App.jsx) */}
+            {/* Theme Toggle */}
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={toggleTheme}
-              // 💡 WRAPPED TEXT: Switch to light/dark mode
               title={t(`Switch to ${isDark ? 'light' : 'dark'} mode`)}
-              className="p-2 text-gray-600 dark:text-gray-400 hover:text-green-700 dark:hover:text-amber-400 transition-colors rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 hidden md:block"
+              className="p-2.5 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-amber-400 transition-colors rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hidden md:block"
             >
-              {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-gray-600" />}
+              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
             </motion.button>
 
             {/* Conditional rendering based on authentication state (using context) */}
@@ -315,45 +340,40 @@ const Header = ({ isDark, toggleTheme }) => {
                   )}
                 </div>
 
-                {/* Profile Avatar (Renders if isAuthenticated is true) */}
+                {/* Profile Avatar */}
                 <div className="relative dropdown" ref={profileDropdownRef}>
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
-                    className="flex items-center gap-2 p-1 rounded-full bg-green-700 hover:bg-green-600 transition-colors focus:ring-2 focus:ring-green-500"
+                    className="flex items-center gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
                   >
-                    <div className="w-8 h-8 bg-green-700 rounded-full flex items-center justify-center text-white font-bold text-sm">
-                      {/* Displays the first letter of the user's name or 'U' */}
-                      {user?.avatar || user?.name?.charAt(0) || t('U')} 
+                    <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-black text-xs">
+                      {user?.name?.charAt(0) || 'U'} 
                     </div>
                   </motion.button>
                   {isProfileOpen && (
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-900 rounded-xl border border-green-200 dark:border-gray-700 shadow-xl overflow-hidden"
+                      className="absolute right-0 mt-2 w-64 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
                     >
-                      <div className="p-4 bg-green-50 dark:bg-green-950">
+                      <div className="p-5 bg-slate-50 dark:bg-slate-800/50">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 bg-green-700 rounded-full flex items-center justify-center text-white font-bold">
-                            {user?.avatar || user?.name?.charAt(0) || t('U')}
+                          <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-black text-lg">
+                            {user?.name?.charAt(0) || 'U'}
                           </div>
                           <div>
-                            <p className="font-semibold text-gray-900 dark:text-white">{user?.name}</p>
-                            {/* 💡 WRAPPED TEXT: Role (e.g., 'farmer' or 'buyer') */}
-                            <p className="text-green-700 dark:text-lime-300 text-sm capitalize">{t(user?.role)}</p>
+                            <p className="font-bold text-slate-900 dark:text-white">{user?.name}</p>
+                            <p className="text-indigo-600 dark:text-indigo-400 text-[10px] font-black uppercase tracking-widest">{t(user?.role)}</p>
                           </div>
                         </div>
                       </div>
                       <div className="py-2">
-                        {/* 💡 WRAPPED TEXT: My Profile */}
-                        <DropdownItem to="/profile" onClick={() => {}} icon={User}>{t('My Profile')}</DropdownItem>
-                        {/* 💡 WRAPPED TEXT: Settings */}
-                        <DropdownItem to="/settings" onClick={() => {}} icon={Settings}>{t('Settings')}</DropdownItem>
-                        <hr className="my-2 border-gray-200 dark:border-gray-700" />
-                        {/* 💡 WRAPPED TEXT: Sign Out */}
-                        <DropdownItem to="#" onClick={handleLogout} icon={LogOut} isLogout={true}>{t('Sign Out')}</DropdownItem>
+                        <DropdownItem to="/profile" onClick={() => {}} icon={User}>{t('Workspace Profile')}</DropdownItem>
+                        <DropdownItem to="/settings" onClick={() => {}} icon={Settings}>{t('Preferences')}</DropdownItem>
+                        <hr className="my-2 border-slate-100 dark:border-slate-800" />
+                        <DropdownItem to="#" onClick={handleLogout} icon={LogOut} isLogout={true}>{t('Terminate Session')}</DropdownItem>
                       </div>
                     </motion.div>
                   )}
@@ -361,14 +381,18 @@ const Header = ({ isDark, toggleTheme }) => {
               </>
             ) : (
               /* Auth Buttons (Renders if isAuthenticated is false) */
-              <div className="hidden lg:flex items-center gap-3">
-                <button onClick={() => navigate('/login')} className="text-gray-700 dark:text-gray-300 hover:text-green-700 dark:hover:text-green-400 transition-colors px-4 py-2 rounded-lg hover:bg-green-50 dark:hover:bg-gray-800 font-medium">
-                  {/* 💡 WRAPPED TEXT: Login */}
-                  {t('Login')}
+              <div className="hidden lg:flex items-center gap-4">
+                <button onClick={() => navigate('/login')} className="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors font-bold text-sm">
+                  {t('LOGIN')}
                 </button>
-                <button onClick={() => navigate('/signup')} className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors font-bold shadow-md shadow-green-500/30">
-                  {/* 💡 WRAPPED TEXT: Signup */}
-                  {t('Signup')}
+                <button 
+                  onClick={demoLogin} 
+                  className="bg-slate-800 text-white px-5 py-2.5 rounded-xl hover:bg-slate-700 transition-all font-black text-[10px] border border-slate-700 uppercase tracking-widest"
+                >
+                  {t('DEMO ACCOUNT')}
+                </button>
+                <button onClick={() => navigate('/signup')} className="bg-indigo-600 text-white px-6 py-2.5 rounded-xl hover:bg-indigo-700 transition-all font-black text-sm shadow-lg shadow-indigo-500/30 uppercase tracking-widest">
+                  {t('JOIN NOW')}
                 </button>
               </div>
             )}
@@ -403,20 +427,33 @@ const Header = ({ isDark, toggleTheme }) => {
             
             {/* ----------------------------------------------------------- */}
             {/* 💡 NEW UI ELEMENT: Language Switcher Buttons (Mobile View) */}
-            <div className="flex justify-center gap-4 py-4 border-b border-gray-200 dark:border-gray-700 mb-4">
-                <button
-                    onClick={() => changeLanguage('en')}
-                    className={`text-lg font-bold transition-colors ${i18n.language === 'en' ? 'text-green-700 dark:text-green-400 underline underline-offset-4' : 'text-gray-600 dark:text-gray-400 hover:text-green-700'}`}
-                >
-                    English
-                </button>
-                <span className="text-gray-400 dark:text-gray-600">|</span>
-                <button
-                    onClick={() => changeLanguage('kn')}
-                    className={`text-lg font-bold transition-colors ${i18n.language === 'kn' ? 'text-green-700 dark:text-green-400 underline underline-offset-4' : 'text-gray-600 dark:text-gray-400 hover:text-green-700'}`}
-                >
-                    ಕನ್ನಡ
-                </button>
+            {/* Mobile Language Selection */}
+            <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 mb-4 overflow-x-auto">
+                <div className="flex gap-2 pb-2">
+                    {[
+                        { id: 'en', label: 'EN' },
+                        { id: 'kn', label: 'KN' },
+                        { id: 'hi', label: 'HI' },
+                        { id: 'ta', label: 'TA' },
+                        { id: 'te', label: 'TE' },
+                        { id: 'mr', label: 'MR' },
+                        { id: 'bn', label: 'BN' },
+                        { id: 'ml', label: 'ML' },
+                        { id: 'gu', label: 'GU' }
+                    ].map((lang) => (
+                        <button
+                            key={lang.id}
+                            onClick={() => changeLanguage(lang.id)}
+                            className={`flex-shrink-0 px-3 py-1 rounded-lg text-[10px] font-black tracking-widest transition-all ${
+                                i18n.language === lang.id 
+                                ? 'bg-indigo-600 text-white' 
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                            }`}
+                        >
+                            {lang.label}
+                        </button>
+                    ))}
+                </div>
             </div>
             {/* ----------------------------------------------------------- */}
 
@@ -454,7 +491,7 @@ const Header = ({ isDark, toggleTheme }) => {
                   {t('Login')}
                 </button>
                 <button onClick={() => {navigate('/signup'); setIsMenuOpen(false);}} className="w-full block text-center bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition-colors">
-                  {t('Join SparkHub')}
+                  {t('Join BidBuddy')}
                 </button>
               </div>
             )}
