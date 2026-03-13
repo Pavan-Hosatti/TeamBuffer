@@ -487,10 +487,12 @@ const Header = ({ isDark, toggleTheme }) => {
             {!isAuthenticated && (
               <div className="pt-4 border-t border-gray-200 dark:border-gray-700 mt-4 space-y-2">
                 <button onClick={() => {navigate('/login'); setIsMenuOpen(false);}} className="w-full block text-center py-3 text-gray-700 dark:text-gray-300 hover:text-green-700 dark:hover:text-green-300 transition-colors font-medium rounded-lg">
-                  {/* 💡 WRAPPED TEXT: Login */}
                   {t('Login')}
                 </button>
-                <button onClick={() => {navigate('/signup'); setIsMenuOpen(false);}} className="w-full block text-center bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition-colors">
+                <button onClick={() => {demoLogin(); setIsMenuOpen(false);}} className="w-full block text-center bg-slate-800 text-white py-3 border border-slate-700 rounded-lg font-black uppercase tracking-widest text-xs hover:bg-slate-700 transition-colors">
+                  {t('DEMO ACCOUNT')}
+                </button>
+                <button onClick={() => {navigate('/signup'); setIsMenuOpen(false);}} className="w-full block text-center bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 transition-colors">
                   {t('Join BidBuddy')}
                 </button>
               </div>
