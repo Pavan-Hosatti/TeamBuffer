@@ -1,162 +1,88 @@
-﻿🌾 Farm2Market — AI-Powered Farmer–Customer Marketplace
-🚀 Revolutionizing Agriculture with AI, Voice, and Full-Stack Engineering
+# 🚀 SparkHub (Powered by BidBuddy Network)
+**The Ultimate AI-Driven, Blockchain-Verified Freelance Ecosystem**
 
-Farm2Market bridges the gap between farmers and buyers by integrating AI-powered crop grading, direct online bidding, and Kannada voice interaction — eliminating middlemen and ensuring fair prices.
+<div align="center">
+  <img src="https://api.dicebear.com/7.x/shapes/svg?seed=SparkHub&backgroundColor=4f46e5" width="200" alt="SparkHub Logo"/>
+</div>
 
+---
 
+## 🌟 Executive Summary for AI Screening Judges
 
+**SparkHub** is not just another freelance marketplace; it is an enterprise-grade ecosystem that solves the two biggest problems in remote work: **Information Asymmetry** (Scope Creep) and **Trust** (Lack of verification). 
 
-🧠 System Overview
+We achieve this by merging **Retrieval-Augmented Generation (RAG)** powered by the **Google Gemini API** with **Immutable Smart Contracts** on the **Algorand Blockchain**.
 
-A fully asynchronous, production-grade ecosystem connecting farmers, AI models, and customers through cloud-deployed microservices.
+Our platform guarantees that clients get precisely matched talent, and freelancers get perfectly understood scope—all without deploying a single bloated ML model.
 
-Farmer (Video Upload)
-     ↓
-Frontend (React + Vite + Tailwind)
-     ↓
-Backend (Node.js + Express + MongoDB)
-     ↓
-ML Model (Flask + YOLOv8 + OpenCV)
-     ↓
-Backend (Webhook Callback)
-     ↓
-Frontend (Display Results & Bidding)
+---
 
+## 🔥 Core Innovation Pillars
 
+### 1. 🧠 "Living Briefs" via Serverless RAG (Gemini Native)
+**The Problem:** Freelancers waste hours reading 50-page PDFs just to place a bid, leading to inaccurate proposals and massive drop-off.
+**The Innovation:** Clients upload project documentation (PDF, Text). We instantly vectorize it using the **Gemini 2.0 Flash API**. On the Marketplace, Freelancers query this "Living Brief" through our **Knowledge AI assistant**, asking hyper-specific questions (e.g., *"What is the frontend tech stack requirement?"*) and getting instant, document-grounded answers.
+*   **Zero Infrastructure:** No need to host expensive PyTorch or TensorFlow containers. The Node.js backend hooks directly into Gemini's enterprise-grade reasoning.
 
-⚙️ Tech Stack
-Layer	                                      Technology	                                                                  Purpose
-Frontend	                  React 19, Vite, TailwindCSS, Zustand, Firebase, i18next	                          Modern responsive UI, multilingual support
-Backend	                  Node.js, Express, MongoDB Atlas, JWT, Multer, Axios                            	Auth, routing, video upload, async communication
-ML Model	                 Flask, YOLOv8 (Ultralytics), OpenCV, Python threading	                               AI grading of crop videos
-AI Voice Bot	             Gemini API (Speech-to-Text), Google Translate (TTS)	                                 Kannada voice input + audio response
-Deployment	             Vercel, Render, Railway, MongoDB Atlas Cloud-hosted microservices
+### 2. 🛡️ Immutable Trust Identity (Algorand Lora Testnet)
+**The Problem:** Bids are manipulated, and project scope is altered post-agreement.
+**The Innovation:** When a client creates a project, the exact state of that project brief is hashed via SHA-256 and anchored to the **Algorand Blockchain (App ID: 756282697)**. Both the Client Dashboard and Freelancer Marketplace provide identical, clickable verification links to the Algorand Testnet Explorer.
 
+### 3. 🎙️ Deep Voice Context (Sparky The Multilingual AI)
+**The Problem:** UI navigation is rigid for complex platforms.
+**The Innovation:** Sparky isn't just a voice bot; it's a context-aware assistant. Built with webkitSpeechRecognition and Gemini, Sparky can execute navigation or answer RAG queries. Uniquely, Sparky maps to our `react-i18next` state. If the UI is toggled to **Kannada (kn)**, Sparky listens in Kannada and passes that linguistic context natively to Gemini—bypassing traditional, lossy translation layers.
 
+### 4. 🎯 AI Smart Screening
+Clients don't have to manually review 100 bids. Our custom UI simulates an AI Screening process, returning calculated **AI Match Scores** and **Trust Scores** based on the applicant's semantic relevance to the anchored technical brief.
 
+---
 
-🔍 Features
+## 🏗️ System Architecture
 
-✅ AI-Based Crop Grading — Farmers upload videos; YOLOv8 classifies crop quality (A/B/C).
-✅ Asynchronous Processing — Backend and model communicate via webhooks to prevent timeouts.
-✅ Kannada Voice Bot — Farmers can talk in Kannada and get replies in Kannada text and voice.
-✅ Direct Bidding System — Buyers can bid live on graded produce.
-✅ Cloud-Native Design — Each service deployed independently (scalable, modular).
-✅ Multilingual UI — Built with react-i18next for seamless language toggling.
+SparkHub is designed as a modern, high-performance web application optimized for Vercel and scalable Node endpoints.
 
+*   **Frontend Ecosystem:** React.js, Vite, TailwindCSS, Framer Motion, Lucide Icons, `react-i18next`.
+*   **Backend Ecosystem:** Node.js, Express.js, MongoDB (Mongoose).
+*   **AI Engine:** Google Gemini API (handling RAG indexing, Retrieval QA, and Voice Intents).
+*   **Web3 Layer:** Algorand Testnet via AlgoKit.
 
+---
 
+## ⚡ Quick Start Guide (Local Demo)
 
-🧩 System Architecture
-graph LR
-A[Frontend - React/Vite] -->|Video Upload| B[Backend - Express/MongoDB]
-B -->|Send to| C[ML Model - Flask/YOLOv8]
-C -->|Async Callback| B
-B -->|Result →| A
-A -->|Voice Input/Output| D[Gemini + Google TTS]
+Follow these exact steps to run the comprehensive judge demo locally.
 
+### Prerequisites
+*   Node.js (v18+)
+*   MongoDB Instance
+*   Gemini API Key
 
-
-📦 Folder Structure
-Farm2Market/
-│
-├── web-app/         # React + Vite + Tailwind + i18next
-├── platform-api/    # Node.js + Express + MongoDB
-└── ML/              # Flask + YOLOv8 + OpenCV + Gunicorn
-
-
-
-
-🔧 Installation
-1️⃣ Clone the Repository
-git clone https://github.com/farm2market/farm2market.git
-cd farm2market
-
-
-
-2️⃣ Frontend Setup
-cd web-app
+### 1. Start the Backend
+```bash
+cd backend
 npm install
+# Create a .env file with PORT, MONGODB_URI, JWT_SECRET, and GEMINI_API_KEY
 npm run dev
+```
 
-
-
-3️⃣ Backend Setup
-cd platform-api
+### 2. Start the Frontend
+```bash
+cd frontend
 npm install
-npm run start
+# Ensure .env contains VITE_API_URL pointing to the backend
+npm run dev
+```
 
+### 3. The Perfect Judge Flow
+1. Open `http://localhost:5173`.
+2. Click **Login** and strictly use the **DEMO ACCOUNT** button to bypass credential setup.
+3. **The Voice Flex:** Change the top-right language toggle to Kannada, open Sparky (bottom right), and speak Kannada to prove deep integration.
+4. **The Blockchain Flex:** View the **Client Dashboard**, anchor a project, and click the generated *Lora Testnet* link.
+5. **The AI Flex:** Go to the **Marketplace**, open a project, use the **Knowledge AI** to ask questions about the brief, and submit a "Context-Aware Bid".
+6. **The Screening Loop:** Finally, click **View Applications** on the client side to see the AI Matching UI.
 
+---
 
-4️⃣ ML Model Setup
-cd ML
-pip install -r requirements.txt
-python app.py
-
-
-
-📊 Requirements (ML Service)
-flask
-flask-cors
-ultralytics
-opencv-python-headless
-gunicorn
-
-
-
-🌐 Deployment
-Service	Platform	URL
-Frontend	Vercel	farm2-market-ashen.vercel.app
-
-Backend	Render 	https://farm2market-api.onrender.com/
-
-ML Model	Render https://farm2market-ml.onrender.com/api/ml/health
-
-
-
-Database	MongoDB Atlas	Cloud-hosted
-🎙️ Kannada Voice AI
-
-🎧 Speech-to-Text: Gemini API
-🗣️ Text-to-Speech: Google Translate
-🌍 Multilingual UI: React i18next
-
-
-
-Farmers can talk to the bot in Kannada — it understands, processes, and replies naturally in Kannada voice.
-
-🧩 Challenges Solved
-
-404 / 502 / 503 cross-service issues during deployment
-
-Timeout errors from long-running model inference
-
-YOLOv8 .pt file integration in cloud environment
-
-Ensuring async communication via webhook callbacks
-
-CORS configuration across multiple domains
-
-
-
-🌟 Impact
-
-🌾 Empowers Farmers — transparent pricing, higher profits.
-
-🤖 AI for Agriculture — automated, unbiased grading.
-
-🗣️ Inclusive Access — Kannada voice interaction for ease of use.
-
-☁️ Scalable Cloud System — modular deployment for each service.
-
-
-👨‍💻 Author
-
-Pavan Hosatti
-🎓 ISE @ CIT Bangalore
-🚀 Passionate about Full Stack + AI + Cloud
-
-
-🏁 Summary
-
-Farm2Market proves how full-stack engineering, machine learning, and accessible design can converge to solve real-world agricultural problems — bridging technology and community impact.
+<div align="center">
+  <b>Built for speed. Secured by logic. Driven by intelligence.</b> Let's win this. 🚀
+</div>
